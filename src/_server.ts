@@ -9,9 +9,9 @@ Lifetime ownership tree (_server.ts):
 */
 
 import { realpathSync, statSync } from "node:fs"
-import { homedir } from "node:os"
-import { isAbsolute, join, relative, resolve, sep } from "node:path"
+import { resolve } from "node:path"
 import { Plugin } from "@opencode/plugin"
+import { expand_dir, fetch_is_inside_dir } from "./paths.ts"
 
 interface ToolSpec {
    name: string
@@ -61,23 +61,6 @@ function registerWithAgyAcp(namespace: string, tools: ToolSpec[], directory: str
    }
 }
 
-function fetch_canonical_path(target: string): string {
-   try {
-      return realpathSync(target)
-   } catch (err) {
-      const code = (err as NodeJS.ErrnoException).code
-      if (code !== "ENOENT" && code !== "ENOTDIR") throw err
-      return resolve(target)
-   }
-}
-
-function fetch_is_inside_dir(directory: string, target: string): boolean {
-   const base = fetch_canonical_path(directory)
-   const resolved = fetch_canonical_path(resolve(base, target))
-   const rel = relative(base, resolved)
-   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))
-}
-
 async function fetch_own_dir(
    session: Session,
    locationDir: string,
@@ -96,13 +79,6 @@ async function fetch_own_dir(
       if (typeof locDir === "string") dir = locDir
    }
    return dir === locationDir ? dir : undefined
-}
-
-function expand_dir(raw: string, baseDir: string): string {
-   const trimmed = raw.trim()
-   if (trimmed === "~") return homedir()
-   if (trimmed.startsWith("~/")) return join(homedir(), trimmed.slice(2))
-   return isAbsolute(trimmed) ? trimmed : resolve(baseDir, trimmed)
 }
 
 async function sync_move_session(
