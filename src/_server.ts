@@ -11,7 +11,7 @@ Lifetime ownership tree (_server.ts):
 import { realpathSync, statSync } from "node:fs"
 import { resolve } from "node:path"
 import { Plugin } from "@opencode/plugin"
-import { expand_dir, fetch_is_inside_dir } from "./paths.ts"
+import { expand_dir, fetch_canonical_path, fetch_is_inside_dir } from "./paths.ts"
 
 interface ToolSpec {
    name: string
@@ -67,7 +67,7 @@ async function fetch_own_dir(
    sessionID: string,
    eventDir?: string,
 ): Promise<string | undefined> {
-   if (eventDir) return eventDir === locationDir ? eventDir : undefined
+   if (eventDir) return fetch_canonical_path(eventDir) === fetch_canonical_path(locationDir) ? eventDir : undefined
    const info = await session.get({ sessionID })
    if (!info || typeof info !== "object") return undefined
    const rec = info as { directory?: unknown; location?: unknown }
@@ -78,7 +78,7 @@ async function fetch_own_dir(
       const locDir = (rec.location as { directory?: unknown }).directory
       if (typeof locDir === "string") dir = locDir
    }
-   return dir === locationDir ? dir : undefined
+   return dir && fetch_canonical_path(dir) === fetch_canonical_path(locationDir) ? dir : undefined
 }
 
 async function sync_move_session(
@@ -133,8 +133,13 @@ export default Plugin.define({
          if (event.action !== "edit") return
          const dir = await fetch_own_dir(ctx.session, ctx.location.directory, event.sessionID)
          if (!dir) return
+         if (event.resources.length === 0) {
+            event.effect = "ask"
+            return
+         }
          for (let i = 0; i < event.resources.length; i++) {
-            if (!fetch_is_inside_dir(dir, event.resources[i])) {
+            const resource = event.resources[i]
+            if (!resource || !resource.trim() || /[*?]/.test(resource) || !fetch_is_inside_dir(dir, resource)) {
                event.effect = "ask"
                return
             }
