@@ -1,0 +1,21 @@
+{
+   "name": "opencode-sandbox",
+   "version": "1.0.0",
+   "description": "Confines edits and shell commands to the session directory and adds /move for moving sessions between directories",
+   "type": "module",
+   "exports": {
+      ".": "./src/_server.ts"
+   },
+   "files": [
+      "src",
+      "opencode-shell.sh"
+   ],
+   "peerDependencies": {
+      "@opencode/plugin": "latest"
+   },
+   "peerDependenciesMeta": {
+      "@opencode/plugin": {
+         "optional": true
+      }
+   }
+}
