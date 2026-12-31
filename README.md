@@ -1,4 +1,4 @@
-# opencode-sandbox
+# opencode-session-sandbox
 
 Confines OpenCode edits and shell commands to the active session directory and provides `/move` (plus the `sandbox.move_session` tool).
 
@@ -14,7 +14,7 @@ Point OpenCode's `shell` setting in `~/.config/opencode/opencode.json` at `openc
 
 ```json
 {
-  "shell": "/path/to/opencode-sandbox/opencode-shell.sh"
+  "shell": "/path/to/opencode-session-sandbox/opencode-shell.sh"
 }
 ```
 

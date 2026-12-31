@@ -1,5 +1,5 @@
 {
-   "name": "@vec4me/opencode-sandbox",
+   "name": "opencode-session-sandbox",
    "version": "1.0.0",
    "description": "Confines edits and shell commands to the session directory and adds /move for moving sessions between directories",
    "type": "module",
@@ -7,7 +7,7 @@
    "author": "Jeffrey Skinner <jeff@je.gy>",
    "repository": {
       "type": "git",
-      "url": "git+https://github.com/vec4me/opencode-sandbox.git"
+      "url": "git+https://github.com/vec4me/opencode-session-sandbox.git"
    },
    "keywords": [
       "opencode",
