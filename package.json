@@ -1,5 +1,5 @@
 {
-   "name": "opencode-sandbox",
+   "name": "@vec4me/opencode-sandbox",
    "version": "1.0.0",
    "description": "Confines edits and shell commands to the session directory and adds /move for moving sessions between directories",
    "type": "module",
