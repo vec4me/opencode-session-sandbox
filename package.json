@@ -3,12 +3,27 @@
    "version": "1.0.0",
    "description": "Confines edits and shell commands to the session directory and adds /move for moving sessions between directories",
    "type": "module",
+   "license": "MIT",
+   "author": "Jeffrey Skinner <jeff@je.gy>",
+   "repository": {
+      "type": "git",
+      "url": "git+https://github.com/vec4me/opencode-sandbox.git"
+   },
+   "keywords": [
+      "opencode",
+      "opencode-plugin",
+      "sandbox",
+      "bubblewrap",
+      "seatbelt"
+   ],
    "exports": {
       ".": "./src/_server.ts"
    },
    "files": [
       "src",
-      "opencode-shell.sh"
+      "opencode-shell.sh",
+      "README.md",
+      "LICENSE"
    ],
    "peerDependencies": {
       "@opencode/plugin": "latest"
