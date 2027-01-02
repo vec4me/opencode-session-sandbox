@@ -220,12 +220,19 @@ export default Plugin.define({
       }
 
       // ShellCreateBefore carries no sessionID, so track dangerous shell calls from execute.before by command.
-      const pendingShell = new Map<string, Array<{ dangerous: boolean; expiresAt: number }>>()
-      const push_pending_shell = (command: string, dangerous: boolean): void => {
+      const pendingShell = new Map<string, Array<{ callID: string; dangerous: boolean; expiresAt: number }>>()
+      const push_pending_shell = (command: string, callID: string, dangerous: boolean): void => {
          const now = Date.now()
          const queue = (pendingShell.get(command) ?? []).filter((item) => item.expiresAt > now)
-         queue.push({ dangerous, expiresAt: now + PENDING_TTL_MS })
+         queue.push({ callID, dangerous, expiresAt: now + PENDING_TTL_MS })
          pendingShell.set(command, queue)
+      }
+      const drop_pending_shell = (command: string, callID: string): void => {
+         const queue = pendingShell.get(command)
+         if (!queue) return
+         const next = queue.filter((item) => item.callID !== callID)
+         if (next.length === 0) pendingShell.delete(command)
+         else pendingShell.set(command, next)
       }
       const take_pending_shell = (command: string): boolean => {
          const queue = pendingShell.get(command)
@@ -260,7 +267,7 @@ export default Plugin.define({
          if (SHELL_TOOLS.has(event.tool)) {
             const rec = event.input && typeof event.input === "object" ? (event.input as { command?: unknown }) : undefined
             if (typeof rec?.command === "string") {
-               push_pending_shell(rec.command, await is_dangerous(event.sessionID))
+               push_pending_shell(rec.command, event.id, await is_dangerous(event.sessionID))
             }
             return
          }
@@ -269,6 +276,14 @@ export default Plugin.define({
          const rawPath = fetch_target_path(event.input)
          if (!rawPath) return
          assert_writable_path(ctx.location.directory, rawPath)
+      })
+
+      await ctx.tool.hook("execute.after", (event) => {
+         if (!SHELL_TOOLS.has(event.tool)) return
+         const rec = event.input && typeof event.input === "object" ? (event.input as { command?: unknown }) : undefined
+         if (typeof rec?.command === "string") {
+            drop_pending_shell(rec.command, event.id)
+         }
       })
 
       await ctx.shell.hook("create.before", (event) => {
