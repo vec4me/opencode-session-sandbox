@@ -1,7 +1,7 @@
 {
    "name": "opencode-session-sandbox",
-   "version": "1.0.0",
-   "description": "Confines edits and shell commands to the session directory and adds /move for moving sessions between directories",
+   "version": "1.2.0",
+   "description": "Self-contained session sandbox confining edits, writes, and shell commands to the session directory with a per-session dangerous mode toggle and status indicator",
    "type": "module",
    "license": "MIT",
    "author": "Jeffrey Skinner <jeff@je.gy>",
@@ -17,11 +17,14 @@
       "seatbelt"
    ],
    "exports": {
-      ".": "./src/_server.ts"
+      ".": "./src/_server.ts",
+      "./tui": "./src/_tui.tsx",
+      "./gui-experimental": "./gui/plugin.toml",
+      "./rpc": "./src/rpc.ts"
    },
    "files": [
       "src",
-      "opencode-shell.sh",
+      "gui",
       "README.md",
       "LICENSE"
    ],
@@ -29,10 +32,22 @@
       "test": "node --test test/*.test.ts"
    },
    "peerDependencies": {
-      "@opencode/plugin": "latest"
+      "@opencode/plugin": "latest",
+      "@opentui/core": ">=0.8.0",
+      "@opentui/solid": ">=0.8.0",
+      "solid-js": ">=1.9.0"
    },
    "peerDependenciesMeta": {
       "@opencode/plugin": {
+         "optional": true
+      },
+      "@opentui/core": {
+         "optional": true
+      },
+      "@opentui/solid": {
+         "optional": true
+      },
+      "solid-js": {
          "optional": true
       }
    }

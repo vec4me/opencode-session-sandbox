@@ -1,25 +1,24 @@
 # opencode-session-sandbox
 
-Confines OpenCode edits and shell commands to the active session directory and provides `/move` (plus the `sandbox.move_session` tool).
+Self-contained OpenCode v2 plugin that confines `write`, `edit`, `patch`, `apply_patch`, and `shell` commands to the active session directory (`bwrap` on Linux, `sandbox-exec` Seatbelt on macOS), with a per-session `/sandbox` dangerous-mode toggle, `/move` command, and Desktop/TUI status indicator.
 
-- Auto-allows `edit` inside `ctx.location.directory` and prompts (`ask`) outside.
-- Sets `OPENCODE_SESSION_DIR` for `opencode-shell.sh` (`bwrap` on Linux, `sandbox-exec` on macOS).
-- Adds `/move <directory>` and `move_session` with `external_directory` permission checks.
+- Generates its shell wrapper into a private `0700` temp directory on load (no separate `opencode-shell.sh` or `opencode.json` `"shell"` entry required).
+- Default mode (`sandbox: on`) keeps everything outside the session directory read-only.
+- `/sandbox [on|safe|off|dangerous|toggle|status]` toggles per-session confinement.
+- `/move <directory>` and `sandbox.move_session` move sessions between directories.
 
-## Install & Setup
+## Requirements
 
-On Linux, install `bubblewrap` (`bwrap`). macOS uses the built-in `sandbox-exec`.
+- Linux: `bubblewrap` (`bwrap`)
+- macOS: built-in `sandbox-exec`
 
-Add the plugin and point `shell` at `opencode-shell.sh` in `~/.config/opencode/opencode.json`:
+## Install
 
 ```json
 {
-  "plugins": ["opencode-session-sandbox"],
-  "shell": "/path/to/opencode-session-sandbox/opencode-shell.sh"
+  "plugins": ["git+https://github.com/vec4me/opencode-session-sandbox.git"]
 }
 ```
-
-If installed via npm/cache rather than a local clone, point `shell` to the installed package's `opencode-shell.sh`.
 
 ## License
 

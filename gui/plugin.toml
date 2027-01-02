@@ -1,0 +1,7 @@
+id = "opencode-session-sandbox"
+name = "Sandbox"
+version = "1.1.0"
+contract = "1.22"
+entry = "_window.ts"
+description = "Shows session sandbox mode (safe vs dangerous) in the composer toolbar"
+capabilities = ["server-rpc"]
